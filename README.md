@@ -21,7 +21,7 @@ Once paid or cancelled, the gamepass is taken off sale and freed for the next co
    - Turn on **game-pass:read** and **game-pass:write**.
    - Accepted IP addresses: `0.0.0.0/0` (Vercel's addresses change).
    - Copy the key. It's only shown once.
-2. **Database**: in the Vercel project, open Storage → Upstash (Redis) → Create, then connect it to this project. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you.
+2. **Database**: in the Vercel project, open Storage → Upstash (Redis) → Create, then connect it to this project. That adds `KV_REST_API_URL` and `KV_REST_API_TOKEN` for you. Any Redis works: the site also finds prefixed names (`STORAGE_KV_REST_API_URL`…) and a plain `REDIS_URL`. Variables only reach deployments made after connecting, so redeploy.
 3. **Environment variables** (Vercel → Settings → Environment Variables), described in `.env.example`:
    - `ADMIN_PATH`
    - `ADMIN_PASSWORD`
