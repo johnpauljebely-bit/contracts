@@ -107,7 +107,7 @@ function passGrid() {
 function table() {
   if (!state.contracts.length) return h('div', { class: 'panel empty-list' }, h('p', {}, 'Make your first contract and send the customer its link.'), h('button', { class: 'btn dark', type: 'button', onclick: () => newContract() }, 'New contract'));
   return h('div', { class: 'list' }, state.contracts.map(c => h('button', { type: 'button', class: 'row', onclick: () => details(c.slug) },
-    h('span', { class: 'who' }, h('b', {}, c.customer.name), h('span', {}, [c.customer.discord, c.customer.roblox].filter(Boolean).join(' · ') || '—')),
+    h('span', { class: 'who' }, h('b', {}, c.customer.name, c.dev ? h('em', { class: 'devtag' }, 'Dev') : null), h('span', {}, [c.customer.discord, c.customer.roblox].filter(Boolean).join(' · ') || '—')),
     h('span', { class: 'what' }, c.order.title),
     h('span', { class: 'amt' }, `${R(c.price.gross)} R$`),
     h('span', { class: `st st-${c.status}` }, h('i'), STATUS[c.status]),
@@ -152,10 +152,10 @@ function details(slug) {
 
   const kv = (k, v) => v ? h('div', { class: 'kv' }, h('span', {}, k), h('span', {}, v)) : null;
   const sig = c.signature;
-  const payHow = { sale: 'Roblox showed a new sale of the gamepass', inventory: 'The gamepass showed up in their Roblox inventory', manual: 'Marked paid by you' };
+  const payHow = { sale: 'Roblox showed a new sale of the gamepass', inventory: 'The gamepass showed up in their Roblox inventory', manual: 'Marked paid by you', dev: 'Marked paid on the contract page (dev mode)' };
   const body = h('div', { class: 'sheet-body' },
     h('div', { class: 'linkbox' }, h('a', { href: link(c.slug), target: '_blank', rel: 'noopener' }, link(c.slug).replace(/^https?:\/\//, '')), copyBtn(link(c.slug))),
-    h('p', { class: `st st-${c.status} big` }, h('i'), STATUS[c.status]),
+    h('p', { class: `st st-${c.status} big` }, h('i'), STATUS[c.status], c.dev ? h('em', { class: 'devtag' }, 'Dev mode') : null),
     h('div', { class: 'group' }, h('h3', {}, 'Order'),
       kv('Contract', no(c.number)), kv('Title', c.order.title),
       kv('Included', c.order.items.join(', ')), kv('Revisions', String(c.order.revisions)), kv('Delivery', c.order.delivery), kv('Extra terms', c.order.extra),
@@ -241,7 +241,8 @@ function made(c) {
     h('div', { class: 'group' },
       h('div', { class: 'kv' }, h('span', {}, 'Gamepass'), h('span', {}, `${c.pass.name || c.pass.id}`)),
       h('div', { class: 'kv' }, h('span', {}, 'Set to'), h('span', {}, `${R(c.price.gross)} R$ (you get ${R(c.price.net)} R$)`)),
-      !c.pass.priced ? h('p', { class: 'warn-inline' }, 'The Roblox API key isn’t set, so the price wasn’t changed on Roblox. Change it by hand for now.') : null),
+      !c.pass.priced ? h('p', { class: 'warn-inline' }, 'The Roblox API key isn’t set, so the price wasn’t changed on Roblox. Change it by hand for now.') : null,
+      c.dev ? h('p', { class: 'muted', style: 'margin-top:10px' }, 'Dev mode: this is your own Roblox account, so the contract page has a “Mark as paid” button.') : null),
     h('div', { class: 'actions' }, h('a', { class: 'btn dark small', href: link(c.slug), target: '_blank', rel: 'noopener' }, 'Open contract')));
   sheet('Contract made', body);
 }

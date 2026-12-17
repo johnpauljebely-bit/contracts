@@ -1,5 +1,5 @@
 // The customer's side: read a contract (or learn that this address is the admin page), sign it, poll for payment.
-import { one, sign, checkPayment, publicView } from '../lib/contracts.js';
+import { one, sign, checkPayment, publicView, devPaid } from '../lib/contracts.js';
 import { adminPath, isAdmin, ip } from '../lib/auth.js';
 
 export default async function handler(req, res) {
@@ -14,7 +14,9 @@ export default async function handler(req, res) {
       return res.status(200).json({ kind: 'contract', contract: publicView(c) });
     }
     if (req.method === 'POST') {
-      const c = await sign(slug, req.body || {}, { ip: ip(req), ua: req.headers['user-agent'] });
+      const c = req.body?.action === 'devpaid'
+        ? await devPaid(slug)
+        : await sign(slug, req.body || {}, { ip: ip(req), ua: req.headers['user-agent'] });
       return res.status(200).json({ contract: publicView(c) });
     }
     res.setHeader('Allow', 'GET, POST');

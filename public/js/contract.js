@@ -143,7 +143,21 @@ function payView() {
           h('a', { class: 'btn dark', href: C.pass.url, target: '_blank', rel: 'noopener' }, `Buy for ${R(C.price.gross)} R$`))),
       h('div', { class: 'panel waiting' },
         h('div', { class: 'live' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Waiting for your payment'),
-        h('p', { id: 'payNote' }, 'This checks with Roblox every few seconds, so leave the page open. It can take a minute after you buy.'))));
+        h('p', { id: 'payNote' }, 'This checks with Roblox every few seconds, so leave the page open. It can take a minute after you buy.'),
+        C.dev ? devBox() : null)));
+}
+
+// Dev mode (Vance's own account): Roblox can't show a purchase of your own gamepass, so skip ahead by hand
+function devBox() {
+  const err = h('p', { class: 'err', role: 'alert' });
+  const b = h('button', { class: 'btn dark small', type: 'button', onclick: async () => {
+    b.disabled = true; err.textContent = '';
+    try { const r = await api('/api/contract', { slug: SLUG, action: 'devpaid' }); C = r.contract; render(true); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    catch (x) { err.textContent = x.message; b.disabled = false; }
+  } }, 'Mark as paid');
+  return h('div', { class: 'dev' },
+    h('p', {}, h('b', {}, 'Dev mode. '), 'This contract is for your own Roblox account, which already owns every gamepass, so the purchase can’t be spotted. The gamepass was still repriced as normal.'),
+    b, err);
 }
 
 function watch() {

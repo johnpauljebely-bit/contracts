@@ -123,3 +123,5 @@ body.gated main { width: 100%; padding: 0; }
 .nc-go { position: sticky; bottom: 0; padding: 14px 0 4px; background: var(--paper); }
 .made-big { font-size: 30px; font-weight: 500; letter-spacing: -.035em; }
 @media (prefers-reduced-motion: reduce) { .sheet-bg, .sheet-in { animation: none !important; } }
+
+.devtag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #fff4dc; color: #6b4a00; font-style: normal; font-size: 12px; font-weight: 500; vertical-align: 2px; }
