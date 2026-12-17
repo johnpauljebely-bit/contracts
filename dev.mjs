@@ -37,7 +37,10 @@ createServer(async (req, res) => {
     if (path === '/') { res.writeHead(307, { Location: process.env.MAIN_SITE || 'https://byvance.vercel.app' }); return res.end(); }
     let file = normalize(join(root, 'public', path));
     if (!file.startsWith(join(root, 'public'))) return res.status(403).end();
-    if (/^\/[A-Za-z0-9_-]+$/.test(path)) file = join(root, 'public', 'app.html');
+    if (/^\/[A-Za-z0-9_-]+$/.test(path)) { // as vercel.json: contract pages come from api/page.js
+      req.query = { slug: path.slice(1) };
+      return (await import(join(root, 'api', 'page.js') + '?t=' + Date.now())).default(req, res);
+    }
     const s = await stat(file).catch(() => null);
     if (!s || !s.isFile()) { res.statusCode = 404; return res.end('Not found'); }
     res.setHeader('content-type', TYPES[extname(file)] || 'application/octet-stream');

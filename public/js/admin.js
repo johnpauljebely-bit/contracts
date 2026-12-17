@@ -79,7 +79,7 @@ function draw(quiet = false) {
   if (!state.setup.database) warn.push('No database is connected, so nothing can be saved. Add Upstash Redis in Vercel’s Storage tab.');
 
   const head = h('header', { class: 'head' },
-    quiet ? h('h1', {}, 'Contracts', h('span', { class: 'g' }, 'and payments.')) : glow(h('h1', {}, 'Contracts', h('span', { class: 'g' }, 'and payments.'))),
+    quiet ? h('h1', {}, 'Contracts', ' ', h('span', { class: 'g' }, 'and payments.')) : glow(h('h1', {}, 'Contracts', ' ', h('span', { class: 'g' }, 'and payments.'))),
     h('div', { class: 'head-r' },
       h('button', { class: 'btn dark', type: 'button', onclick: () => newContract() }, 'New contract'),
       h('button', { class: 'btn light', type: 'button', onclick: async () => { await api('/api/admin', { action: 'logout' }); clearInterval(dashboard.t); gate(); } }, 'Sign out')));
@@ -89,8 +89,8 @@ function draw(quiet = false) {
     warn.length ? h('div', { class: 'warn' }, warn.map(w => h('p', {}, w))) : null,
     h('section', { class: 'stats' },
       stat('Waiting to sign', count('open')), stat('Signed, not paid', count('signed')), stat('Paid', count('paid')), stat('Earned', `${R(earned)} R$`)),
-    h('section', { class: 'sec' }, h('h2', {}, 'Gamepasses', h('span', { class: 'g' }, `${state.passes.filter(p => !p.holder).length} free.`)), passGrid()),
-    h('section', { class: 'sec' }, h('h2', {}, 'Every contract', h('span', { class: 'g' }, c.length ? `${c.length} so far.` : 'none yet.')), table()));
+    h('section', { class: 'sec' }, h('h2', {}, 'Gamepasses', ' ', h('span', { class: 'g' }, `${state.passes.filter(p => !p.holder).length} free.`)), passGrid()),
+    h('section', { class: 'sec' }, h('h2', {}, 'Every contract', ' ', h('span', { class: 'g' }, c.length ? `${c.length} so far.` : 'none yet.')), table()));
   if (!quiet) reveal();
 }
 

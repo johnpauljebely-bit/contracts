@@ -16,7 +16,7 @@ function render(justPaid = false) {
   app.replaceChildren(...[
     head(),
     summary(),
-    h('section', { class: 'sec' }, glow(h('h2', {}, 'The terms', h('span', { class: 'g' }, `${C.terms.length} of them.`))), terms()),
+    h('section', { class: 'sec' }, glow(h('h2', {}, 'The terms', ' ', h('span', { class: 'g' }, `${C.terms.length} of them.`))), terms()),
     C.status === 'open' ? signView() : signedView(),
     C.status === 'signed' ? payView() : null,
   ].filter(Boolean));
@@ -29,7 +29,7 @@ function head() {
     ? 'Read it through, then sign at the bottom. Once it’s signed, the gamepass to pay with shows up here.'
     : 'Signed. Buy the gamepass below and this page updates by itself once the payment goes through.';
   return h('header', { class: 'head' },
-    glow(h('h1', {}, C.order.title, h('span', { class: 'g' }, `for ${C.customer.name}.`))),
+    glow(h('h1', {}, C.order.title, ' ', h('span', { class: 'g' }, `for ${C.customer.name}.`))),
     h('p', { class: 'rv' }, lede));
 }
 
@@ -83,7 +83,7 @@ function signView() {
         h('span', { class: 'box', 'aria-hidden': 'true', html: '<svg viewBox="0 0 16 16"><path d="M3.5 8.4 6.6 11.4 12.5 4.8"/></svg>' }),
         h('span', {}, `I’ve read the order and all ${C.terms.length} terms, and I agree to them.`)),
       h('div', {}, go, err)));
-  return h('section', { class: 'sec', id: 'sign' }, glow(h('h2', {}, 'Sign it', h('span', { class: 'g' }, 'to lock it in.'))), form);
+  return h('section', { class: 'sec', id: 'sign' }, glow(h('h2', {}, 'Sign it', ' ', h('span', { class: 'g' }, 'to lock it in.'))), form);
 }
 
 function signaturePad() {
@@ -124,7 +124,7 @@ function signaturePad() {
 
 function signedView() {
   const s = C.signature;
-  return h('section', { class: 'sec' }, glow(h('h2', {}, 'Signed', h('span', { class: 'g' }, 'and agreed.'))),
+  return h('section', { class: 'sec' }, glow(h('h2', {}, 'Signed', ' ', h('span', { class: 'g' }, 'and agreed.'))),
     h('div', { class: 'panel signed rv', style: 'padding:clamp(22px,2.6vw,36px)' },
       s.image ? h('img', { src: s.image, alt: `Signature of ${s.name}` }) : null,
       h('div', {}, h('p', { class: 'who' }, s.name), h('p', { class: 'when' }, `Signed ${when(s.at)}`))));
@@ -132,7 +132,7 @@ function signedView() {
 
 // ---------- Paying ----------
 function payView() {
-  return h('section', { class: 'sec', id: 'pay' }, glow(h('h2', {}, 'Pay', h('span', { class: 'g' }, 'with the gamepass.'))),
+  return h('section', { class: 'sec', id: 'pay' }, glow(h('h2', {}, 'Pay', ' ', h('span', { class: 'g' }, 'with the gamepass.'))),
     h('div', { class: 'pay rv' },
       h('div', { class: 'panel' },
         h('ol', { class: 'steps' },
