@@ -1,0 +1,10 @@
+{
+  "name": "vce-contracts",
+  "private": true,
+  "type": "module",
+  "description": "Order contracts for Vance Creative Enterprises: sign, pay by gamepass, get a receipt",
+  "scripts": {
+    "dev": "node dev.mjs"
+  },
+  "engines": { "node": ">=20" }
+}

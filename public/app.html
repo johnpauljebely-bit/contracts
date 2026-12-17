@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Order contract · Vance Creative Enterprises</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#fafafa">
+<meta property="og:title" content="Order contract · Vance Creative Enterprises">
+<meta property="og:description" content="Read the order, sign it and pay with the gamepass.">
+<link rel="icon" href="/assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+  <!-- The main site's navbar (Butter's two floating panels); every link goes back to the main site -->
+  <header class="nav" id="nav">
+    <div class="nav-l">
+      <a class="nav-brand" data-main="/#/" aria-label="Vance Creative Enterprises, home"><span class="logo-ink" aria-hidden="true"></span></a>
+      <nav class="nav-links" aria-label="Main">
+        <a data-main="/#/">Home</a>
+        <a data-main="/#/work">Work</a>
+        <a data-main="/#/about">About</a>
+        <a data-main="/#/services">Services</a>
+        <a data-main="/#/contact">Contact</a>
+      </nav>
+      <button class="nav-more" id="menuBtn" type="button" aria-label="All pages" aria-expanded="false" aria-controls="navMenu"><svg viewBox="0 0 4 16" aria-hidden="true"><circle cx="2" cy="2" r="1.6"/><circle cx="2" cy="8" r="1.6"/><circle cx="2" cy="14" r="1.6"/></svg></button>
+    </div>
+    <div class="nav-r">
+      <a class="nav-search" data-main="/#/" aria-label="Search the main site">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="lbl">Search</span>
+      </a>
+      <a class="nav-cta" data-main="/#/work">View portfolio</a>
+    </div>
+  </header>
+  <div class="nav-menu" id="navMenu" role="dialog" aria-label="Site menu" hidden>
+    <nav aria-label="Site">
+      <a data-main="/#/">Home</a>
+      <a data-main="/#/work">Work</a>
+      <a data-main="/#/about">About</a>
+      <a data-main="/#/services">Services</a>
+      <a data-main="/#/contact">Contact</a>
+      <a data-main="/legal">Legal</a>
+    </nav>
+  </div>
+
+  <main id="app" aria-live="polite"><div class="loading" aria-label="Loading"></div></main>
+
+  <footer class="foot">
+    <div class="foot-in">
+      <a class="foot-brand" data-main="/#/" aria-label="Vance Creative Enterprises"><span class="logo-ink" aria-hidden="true"></span></a>
+      <p>Orders happen on Discord and are paid in Robux. <a data-main="/legal">Order policies</a></p>
+    </div>
+  </footer>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
