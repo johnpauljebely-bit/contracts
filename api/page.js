@@ -1,6 +1,6 @@
 // Contract pages, built on the server so link previews (Discord, iMessage…) show that contract: the same
-// Discord component embed as the main site, with one "Complete contract" button and, beside it, a greyed-out
-// button with the customer's Roblox username (or their Discord name).
+// Discord component embed as the main site, with one "Complete contract" button and, beside it, a disabled grey
+// link button with the customer's Roblox username (or their Discord name).
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { one, cleanSlug } from '../lib/contracts.js';
@@ -50,6 +50,7 @@ export default async function handler(req, res) {
     if (c && c.status !== 'cancelled') {
       const url = `${origin}/${c.slug}`;
       const who = c.customer.roblox || c.customer.discord || c.customer.name;
+      const profile = c.customer.robloxId ? `https://www.roblox.com/users/${c.customer.robloxId}/profile` : url;
       const price = `${Number(c.price.gross).toLocaleString('en-US')} R$`;
       const line = `${c.order.title} for ${c.customer.name}. ${price}, paid through a Roblox gamepass.`;
       head = meta(`Order contract: ${c.order.title}`, line, image);
@@ -60,7 +61,9 @@ export default async function handler(req, res) {
         { type: 14, spacing: 2 },
         { type: 1, components: [
           { type: 2, style: 5, url, label: 'Complete contract' },
-          { type: 2, style: 2, custom_id: 'vce-contract-user', label: String(who).slice(0, 80), disabled: true },
+          // Link previews only allow link buttons (a plain button would need a bot to answer it, and Discord then drops
+          // the whole card). Link buttons are Discord's grey ones; this one is disabled, so it's just a label.
+          { type: 2, style: 5, url: profile, label: String(who).slice(0, 80), disabled: true },
         ] },
       ] } };
       head += `\n<script id="discord:component-embed" type="application/vnd.discord.component-embed+json">${safeJSON(embed)}</script>`;
