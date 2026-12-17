@@ -12,7 +12,10 @@ export default function start({ authed }) { authed ? dashboard() : gate(); }
 // ---------- Password page (Jet PDP's: the form on one side, a big picture on the other) ----------
 function gate() {
   document.body.classList.add('gated');
-  const pw = h('input', { name: 'password', type: 'password', placeholder: 'Enter password', autocomplete: 'current-password', autofocus: true, required: true });
+  const pw = h('input', { name: 'password', id: 'vce-admin-password', type: 'password', placeholder: 'Enter password', autocomplete: 'current-password', autofocus: true, required: true });
+  // A fixed username, so password managers save this as its own login for this site and never offer (or compare
+  // against) passwords from other sites such as Roblox or Google
+  const user = h('input', { type: 'text', name: 'username', autocomplete: 'username', value: 'vce-contracts-admin', readonly: true, hidden: true, tabindex: -1, 'aria-hidden': 'true' });
   const eye = h('button', { type: 'button', class: 'gate__eye', 'aria-label': 'Show password', onclick: () => {
     const show = pw.type === 'password'; pw.type = show ? 'text' : 'password';
     eye.setAttribute('aria-label', show ? 'Hide password' : 'Show password'); eye.innerHTML = eyeIcon(show);
@@ -34,6 +37,7 @@ function gate() {
       pw.select(); go.disabled = false;
     }
   } },
+    user,
     h('label', { class: 'gate-in', style: '--d:3' }, h('span', { class: 'gate__label' }, 'Password'), field),
     err,
     h('label', { class: 'gate__check gate-in', style: '--d:4' }, remember,
@@ -45,7 +49,7 @@ function gate() {
     h('section', { class: 'gate__side' }, h('div', { class: 'gate__form-wrap' },
       h('span', { class: 'logo-ink gate__logo', 'aria-hidden': 'true' }),
       h('h1', { class: 'gate__title gate-in', style: '--d:1' }, 'Contracts'),
-      h('p', { class: 'gate__lede gate-in', style: '--d:2' }, 'Enter the password to make and manage order contracts.'),
+      h('p', { class: 'gate__lede gate-in', style: '--d:2' }, 'Vance’s own admin page for order contracts. Customers never need a password here, and this site never asks for a Roblox, Discord or Google login.'),
       form)),
     h('section', { class: 'gate__photo', 'aria-hidden': 'true' }, h('img', { src: '/assets/gate.webp', alt: '' }))));
   pw.focus();

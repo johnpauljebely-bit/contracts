@@ -26,7 +26,7 @@ function render(justPaid = false) {
 
 function head() {
   const lede = C.status === 'open'
-    ? 'Read it through, then sign at the bottom. Once it’s signed, the gamepass to pay with shows up here.'
+    ? 'Read it through, then sign at the bottom with your name. Once it’s signed, the gamepass to pay with shows up here. No login needed.'
     : 'Signed. Buy the gamepass below and this page updates by itself once the payment goes through.';
   return h('header', { class: 'head' },
     glow(h('h1', {}, C.order.title, ' ', h('span', { class: 'g' }, `for ${C.customer.name}.`))),
@@ -136,7 +136,7 @@ function payView() {
     h('div', { class: 'pay rv' },
       h('div', { class: 'panel' },
         h('ol', { class: 'steps' },
-          h('li', {}, 'Open the gamepass on Roblox, signed in as ' + (C.customer.roblox || 'yourself') + '.'),
+          h('li', {}, 'Open the gamepass on roblox.com, signed in as ' + (C.customer.roblox || 'yourself') + '. You buy it on Roblox itself, not on this page.'),
           h('li', {}, `Check it costs ${R(C.price.gross)} R$, then buy it.`),
           h('li', {}, 'Come back here. Your receipt prints as soon as Roblox shows the purchase.')),
         h('div', { style: 'margin-top:28px' },
@@ -144,6 +144,7 @@ function payView() {
       h('div', { class: 'panel waiting' },
         h('div', { class: 'live' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Waiting for your payment'),
         h('p', { id: 'payNote' }, 'This checks with Roblox every few seconds, so leave the page open. It can take a minute after you buy.'),
+        h('p', { class: 'safe' }, 'This page never asks for your Roblox password, cookie or any login. If anything does, it isn’t Vance.'),
         C.dev ? devBox() : null)));
 }
 
