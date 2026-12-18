@@ -275,7 +275,7 @@ async function downloadReceipt() {
   const c = cv.getContext('2d'); c.scale(k, k);
   c.fillStyle = '#fff'; c.fillRect(0, 0, W, H);
   // Wordmark (white PNG, tinted to ink)
-  const logo = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/assets/wordmark.png'; });
+  const logo = await new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = '/assets/wm.png'; });
   if (logo) {
     const lw = 150, lh = lw * logo.height / logo.width, t = document.createElement('canvas');
     t.width = lw * k; t.height = lh * k;

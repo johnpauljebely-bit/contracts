@@ -42,7 +42,7 @@ export default async function handler(req, res) {
   const host = req.headers['x-forwarded-host'] || req.headers.host;
   const proto = String(req.headers['x-forwarded-proto'] || (/^localhost|^127\./.test(host) ? 'http' : 'https')).split(',')[0];
   const origin = `${proto}://${host}`;
-  const image = `${MAIN}/assets/brand/embed.png`;
+  const image = `${MAIN}/assets/brand/embed.png?v=2`;
   let head = meta('Order contract · Vance Creative Enterprises', 'Read the order, sign it and pay with the gamepass.', image);
 
   const card = (content, buttons) => ({ component: { type: 17, components: [

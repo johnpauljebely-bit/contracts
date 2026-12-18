@@ -36,7 +36,7 @@ ul, ol { margin: 0; padding: 0; list-style: none; }
 .nav-l { height: 64px; padding: 0 16px 0 22px; }
 .nav-r { height: 60px; margin-top: 2px; padding: 0 12px 0 22px; gap: 20px; }
 .nav-brand { display: flex; align-items: center; margin-right: 38px; }
-.logo-ink { display: block; height: 22px; aspect-ratio: 2719 / 680; background: currentColor; -webkit-mask: url("../assets/wordmark.png") center / contain no-repeat; mask: url("../assets/wordmark.png") center / contain no-repeat; }
+.logo-ink { display: block; height: 22px; aspect-ratio: 2400 / 504; background: currentColor; -webkit-mask: url("../assets/wm.png") center / contain no-repeat; mask: url("../assets/wm.png") center / contain no-repeat; }
 .nav-links { display: flex; align-items: center; gap: 28px; white-space: nowrap; }
 .nav-links a { display: flex; align-items: center; height: 64px; font-size: 16px; letter-spacing: .01em; transition: opacity .2s; }
 .nav-more { display: grid; place-items: center; width: 32px; height: 40px; margin-left: 20px; border-radius: 10px; transition: background-color .2s; }
