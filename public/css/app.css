@@ -224,3 +224,27 @@ textarea.input { height: auto; min-height: 110px; padding: 14px 18px; resize: ve
   .printing .receipt { animation: none; transform: none; }
   .party, .party .fallback, .dot::after, .printer .led { animation: none; }
 }
+
+/* /custom: pay your own amount */
+.custom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; align-items: start; }
+.custom .cf { display: grid; gap: 22px; padding: clamp(22px, 2.6vw, 36px); }
+.custom .price { position: sticky; top: 110px; padding: clamp(22px, 2.6vw, 36px); min-height: 320px; }
+.cf-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.cf-group { display: grid; gap: 22px; }
+.cf-group[hidden] { display: none; }
+.field .hint { color: var(--mute); font-size: 13.5px; }
+.kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; border: 0; padding: 0; margin: 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.kind { position: relative; cursor: pointer; }
+.kind input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.kind-card { display: grid; gap: 6px; height: 100%; padding: 18px 20px; border-radius: 16px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); transition: box-shadow .2s, transform .4s var(--ease); }
+.kind-card b { font-size: 18px; font-weight: 500; letter-spacing: -.02em; }
+.kind-card span { color: var(--mute); font-size: 14.5px; line-height: 1.45; }
+.kind input:checked + .kind-card { box-shadow: inset 0 0 0 1.5px var(--night), 0 0 0 4px rgb(15 15 15 / .06); }
+.kind input:focus-visible + .kind-card { outline: 2px solid var(--night); outline-offset: 3px; }
+.kind:active .kind-card { transform: scale(.98); }
+@media (max-width: 860px) {
+  .custom { grid-template-columns: 1fr; }
+  .custom .price { position: static; min-height: 0; order: -1; }
+}
+@media (max-width: 520px) { .cf-row, .kinds { grid-template-columns: 1fr; } }

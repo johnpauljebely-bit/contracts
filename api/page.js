@@ -45,9 +45,29 @@ export default async function handler(req, res) {
   const image = `${MAIN}/assets/brand/embed.png`;
   let head = meta('Order contract · Vance Creative Enterprises', 'Read the order, sign it and pay with the gamepass.', image);
 
+  const card = (content, buttons) => ({ component: { type: 17, components: [
+    { type: 9, components: [{ type: 10, content }], accessory: { type: 11, media: { url: image } } },
+    { type: 14, spacing: 2 },
+    { type: 1, components: buttons },
+  ] } });
+  const script = embed => `\n<script id="discord:component-embed" type="application/vnd.discord.component-embed+json">${safeJSON(embed)}</script>`;
+
   try {
-    const c = slug && slug !== adminPath() ? await one(slug) : null;
-    if (c && c.status !== 'cancelled') {
+    const c = slug && slug !== adminPath() && slug !== 'custom' ? await one(slug) : null;
+    if (slug === 'custom') {
+      const url = `${origin}/custom`;
+      head = meta('Pay Vance your own amount', 'For an order you’ve talked through with Vance, or a donation. Paid with a Roblox gamepass.', image);
+      head += script(card(`## [**Pay your own amount**](${url})\nFor an order you’ve already talked through with Vance (you sign the contract first), or a donation. Paid with a Roblox gamepass.`,
+        [{ type: 2, style: 5, url, label: 'Pay your own amount' }, { type: 2, style: 5, url: MAIN, label: 'Vance Creative Enterprises' }]));
+    } else if (c && c.kind === 'donation' && (c.status === 'signed' || c.status === 'paid')) {
+      const url = `${origin}/${c.slug}`;
+      const who = c.customer.roblox || c.customer.discord || c.customer.name;
+      const price = `${Number(c.price.gross).toLocaleString('en-US')} R$`;
+      head = meta(`Donation from ${c.customer.name}`, `${price}, paid through a Roblox gamepass.`, image);
+      head += script(card(`## [**Donation**](${url})\nFrom ${md(c.customer.name)}. ${price}, paid through a Roblox gamepass.`,
+        [{ type: 2, style: 5, url, label: c.status === 'paid' ? 'View receipt' : 'Complete donation' },
+         { type: 2, style: 5, url: c.customer.robloxId ? `https://www.roblox.com/users/${c.customer.robloxId}/profile` : url, label: String(who).slice(0, 80), disabled: true }]));
+    } else if (c && c.status !== 'cancelled' && c.status !== 'expired') {
       const url = `${origin}/${c.slug}`;
       const who = c.customer.roblox || c.customer.discord || c.customer.name;
       const profile = c.customer.robloxId ? `https://www.roblox.com/users/${c.customer.robloxId}/profile` : url;

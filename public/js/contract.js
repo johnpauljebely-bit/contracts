@@ -2,11 +2,13 @@
 import { app, h, $, R, when, day, no, api, glow, reveal, showEmpty, MAIN } from './app.js';
 
 let C, SLUG, poll = 0;
+const gift = () => C.kind === 'donation';
 
 export default function show(contract, slug) {
   C = contract; SLUG = slug;
-  document.title = `${C.order.title} · Order contract · Vance Creative Enterprises`;
-  if (C.status === 'cancelled') return showEmpty('This contract was cancelled.', 'It can’t be signed or paid any more. Ask on Discord if you still want the order.');
+  document.title = gift() ? 'Donation · Vance Creative Enterprises' : `${C.order.title} · Order contract · Vance Creative Enterprises`;
+  if (C.status === 'cancelled') return showEmpty(gift() ? 'This donation was cancelled.' : 'This contract was cancelled.', 'It can’t be paid any more. Ask on Discord if you still want to.');
+  if (C.status === 'expired') return showEmpty('This payment link expired.', 'It wasn’t paid in time, so the gamepass went to someone else. Start a new one and it’s yours again.', ['Start a new payment', '/custom']);
   render();
 }
 
@@ -16,8 +18,8 @@ function render(justPaid = false) {
   app.replaceChildren(...[
     head(),
     summary(),
-    h('section', { class: 'sec' }, glow(h('h2', {}, 'The terms', ' ', h('span', { class: 'g' }, `${C.terms.length} of them.`))), terms()),
-    C.status === 'open' ? signView() : signedView(),
+    gift() ? null : h('section', { class: 'sec' }, glow(h('h2', {}, 'The terms', ' ', h('span', { class: 'g' }, `${C.terms.length} of them.`))), terms()),
+    gift() ? null : C.status === 'open' ? signView() : signedView(),
     C.status === 'signed' ? payView() : null,
   ].filter(Boolean));
   reveal();
@@ -25,6 +27,9 @@ function render(justPaid = false) {
 }
 
 function head() {
+  if (gift()) return h('header', { class: 'head' },
+    glow(h('h1', {}, 'A donation', ' ', h('span', { class: 'g' }, `from ${C.customer.name}.`))),
+    h('p', { class: 'rv' }, 'Thank you for supporting the work. Buy the gamepass below and this page updates by itself once the payment goes through.'));
   const lede = C.status === 'open'
     ? 'Read it through, then sign at the bottom with your name. Once it’s signed, the gamepass to pay with shows up here. No login needed.'
     : 'Signed. Buy the gamepass below and this page updates by itself once the payment goes through.';
@@ -38,15 +43,16 @@ function summary() {
   const parties = [C.customer.name, C.customer.discord, C.customer.roblox && `Roblox: ${C.customer.roblox}`].filter(Boolean);
   return h('section', { class: 'summary rv' },
     h('div', { class: 'panel facts' },
+      gift() && C.order.note ? fact('Message', h('p', {}, C.order.note)) : null,
       C.order.items.length ? fact('What’s included', h('ul', {}, C.order.items.map(i => h('li', {}, i)))) : null,
-      fact('Revisions', h('p', {}, C.order.revisions ? `${C.order.revisions} round${C.order.revisions === 1 ? '' : 's'}` : 'None included')),
+      gift() || C.order.revisions == null ? null : fact('Revisions', h('p', {}, C.order.revisions ? `${C.order.revisions} round${C.order.revisions === 1 ? '' : 's'}` : 'None included')),
       C.order.delivery ? fact('Delivery', h('p', {}, `${C.order.delivery} after payment`)) : null,
-      fact('Between', h('div', { class: 'parties' }, h('span', {}, 'Vance Creative Enterprises'), h('span', {}, 'and'), ...parties.map(p => h('span', {}, p)))),
-      h('div', { class: 'parties' }, h('span', {}, `Contract ${no(C.number)}`), h('span', {}, day(C.createdAt)))),
+      fact(gift() ? 'From' : 'Between', h('div', { class: 'parties' }, ...(gift() ? [] : [h('span', {}, 'Vance Creative Enterprises'), h('span', {}, 'and')]), ...parties.map(p => h('span', {}, p)))),
+      h('div', { class: 'parties' }, h('span', {}, `${gift() ? 'Donation' : 'Contract'} ${no(C.number)}`), h('span', {}, day(C.createdAt)))),
     h('div', { class: 'panel price' },
       h('div', {},
         h('div', { class: 'big' }, R(C.price.gross), h('small', {}, 'R$')),
-        h('p', { style: 'margin-top:12px' }, 'Paid upfront, in full, through one Roblox gamepass.')),
+        h('p', { style: 'margin-top:12px' }, gift() ? 'Paid through one Roblox gamepass.' : 'Paid upfront, in full, through one Roblox gamepass.')),
       h('div', { class: 'split' },
         h('div', {}, h('span', {}, 'To Vance'), h('span', {}, `${R(C.price.net)} R$`)),
         h('div', {}, h('span', {}, 'Roblox’s 30% cut'), h('span', {}, `${R(C.price.gross - C.price.net)} R$`)),
@@ -144,6 +150,7 @@ function payView() {
       h('div', { class: 'panel waiting' },
         h('div', { class: 'live' }, h('span', { class: 'dot', 'aria-hidden': 'true' }), 'Waiting for your payment'),
         h('p', { id: 'payNote' }, 'This checks with Roblox every few seconds, so leave the page open. It can take a minute after you buy.'),
+        C.holdUntil ? h('p', {}, `The gamepass is held for you until ${when(C.holdUntil)}. After that this link expires.`) : null,
         h('p', { class: 'safe' }, 'This page never asks for your Roblox password, cookie or any login. If anything does, it isn’t Vance.'),
         C.dev ? devBox() : null)));
 }
@@ -168,6 +175,7 @@ function watch() {
     try {
       const r = await api(`/api/contract?slug=${encodeURIComponent(SLUG)}`);
       if (r.contract?.status === 'paid') { C = r.contract; render(true); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (r.contract?.status === 'expired' || r.contract?.status === 'cancelled') { show(r.contract, SLUG); return; }
     } catch {}
     if (tries === 40) { const n = $('#payNote'); if (n) n.textContent = 'Still nothing from Roblox. If you’ve bought it, message Vance on Discord and it’ll be sorted by hand.'; }
     poll = setTimeout(tick, document.hidden ? 15000 : 5000);
@@ -190,7 +198,7 @@ function paidView(justPaid) {
   const wrap = h('section', { class: 'paid printing' },
     party,
     glow(h('h1', {}, justPaid ? 'Paid. Thank you!' : 'Paid in full.')),
-    h('p', {}, `Your order is locked in. Vance will be in touch on Discord${C.customer.discord ? ` (${C.customer.discord})` : ''} to start.`),
+    h('p', {}, gift() ? 'Your donation came through. Thank you for supporting the work.' : `Your order is locked in. Vance will be in touch on Discord${C.customer.discord ? ` (${C.customer.discord})` : ''} to start.`),
     printer, actions);
   rec.addEventListener('animationend', () => { printer.classList.add('done'); wrap.classList.add('printed'); });
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) wrap.classList.add('printed');
@@ -204,9 +212,9 @@ function receiptRows() {
     ['Customer', C.customer.name],
     C.customer.discord && ['Discord', C.customer.discord],
     C.customer.roblox && ['Roblox', C.customer.roblox],
-    ['Order', C.order.title],
+    gift() ? ['For', 'Donation'] : ['Order', C.order.title],
     ...C.order.items.map(i => ['', i]),
-    ['Revisions', C.order.revisions ? String(C.order.revisions) : 'None'],
+    !gift() && C.order.revisions != null && ['Revisions', C.order.revisions ? String(C.order.revisions) : 'None'],
     C.order.delivery && ['Delivery', C.order.delivery],
     'hr',
     ['To Vance', `${R(C.price.net)} R$`],
@@ -225,7 +233,7 @@ function receipt() {
     receiptRows().map(r => r === 'hr' ? h('hr') : h('div', { class: 'row' }, h('span', {}, r[0]), h('span', {}, r[1]))),
     h('hr'),
     h('div', { class: 'row total' }, h('span', {}, 'Total'), h('span', {}, `${R(C.price.gross)} R$`)),
-    h('p', { class: 'thanks' }, 'Thanks for ordering!'),
+    h('p', { class: 'thanks' }, gift() ? 'Thanks for the support!' : 'Thanks for ordering!'),
     h('span', { class: 'stamp' }, 'PAID'),
     h('span', { class: 'zig', style: `--zig: polygon(0 100%, ${zig.join(', ')}, 100% 100%)` }));
 }
@@ -263,7 +271,7 @@ async function downloadReceipt() {
   y += 4; dash();
   c.font = font(500, 24); c.textAlign = 'left'; c.fillText('Total', P, y + 6);
   c.textAlign = 'right'; c.fillText(`${R(C.price.gross)} R$`, W - P, y + 6);
-  c.font = font(400, 16); c.textAlign = 'center'; c.fillText('Thanks for ordering!', W / 2, y + 56);
+  c.font = font(400, 16); c.textAlign = 'center'; c.fillText(gift() ? 'Thanks for the support!' : 'Thanks for ordering!', W / 2, y + 56);
   // PAID stamp
   c.save(); c.translate(W / 2, y + 108); c.rotate(-0.16); c.strokeStyle = c.fillStyle = '#1f9d55'; c.lineWidth = 2;
   c.strokeRect(-38, -16, 76, 30); c.font = font(800, 16); c.textAlign = 'center'; c.fillText('PAID', 0, 5); c.restore();

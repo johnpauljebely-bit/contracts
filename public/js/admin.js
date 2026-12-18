@@ -57,7 +57,9 @@ function gate() {
 const eyeIcon = off => `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="2.8"/>${off ? '<path d="M4 4l16 16"/>' : ''}</svg>`;
 
 // ---------- Dashboard ----------
-const STATUS = { open: 'Waiting to sign', signed: 'Signed, not paid', paid: 'Paid', cancelled: 'Cancelled' };
+const STATUS = { open: 'Waiting to sign', signed: 'Signed, not paid', paid: 'Paid', cancelled: 'Cancelled', expired: 'Expired' };
+// Made by the customer on /custom rather than by you
+const kindTag = c => c.kind === 'donation' ? h('em', { class: 'devtag kindtag' }, 'Donation') : c.custom ? h('em', { class: 'devtag kindtag' }, 'Custom') : null;
 const link = slug => `${location.origin}/${slug}`;
 
 async function load() {
@@ -111,7 +113,7 @@ function passGrid() {
 function table() {
   if (!state.contracts.length) return h('div', { class: 'panel empty-list' }, h('p', {}, 'Make your first contract and send the customer its link.'), h('button', { class: 'btn dark', type: 'button', onclick: () => newContract() }, 'New contract'));
   return h('div', { class: 'list' }, state.contracts.map(c => h('button', { type: 'button', class: 'row', onclick: () => details(c.slug) },
-    h('span', { class: 'who' }, h('b', {}, c.customer.name, c.dev ? h('em', { class: 'devtag' }, 'Dev') : null), h('span', {}, [c.customer.discord, c.customer.roblox].filter(Boolean).join(' · ') || '—')),
+    h('span', { class: 'who' }, h('b', {}, c.customer.name, kindTag(c), c.dev ? h('em', { class: 'devtag' }, 'Dev') : null), h('span', {}, [c.customer.discord, c.customer.roblox].filter(Boolean).join(' · ') || '—')),
     h('span', { class: 'what' }, c.order.title),
     h('span', { class: 'amt' }, `${R(c.price.gross)} R$`),
     h('span', { class: `st st-${c.status}` }, h('i'), STATUS[c.status]),
@@ -159,7 +161,7 @@ function details(slug) {
   const payHow = { sale: 'Roblox showed a new sale of the gamepass', inventory: 'The gamepass showed up in their Roblox inventory', manual: 'Marked paid by you', dev: 'Marked paid on the contract page (dev mode)' };
   const body = h('div', { class: 'sheet-body' },
     h('div', { class: 'linkbox' }, h('a', { href: link(c.slug), target: '_blank', rel: 'noopener' }, link(c.slug).replace(/^https?:\/\//, '')), copyBtn(link(c.slug))),
-    h('p', { class: `st st-${c.status} big` }, h('i'), STATUS[c.status], c.dev ? h('em', { class: 'devtag' }, 'Dev mode') : null),
+    h('p', { class: `st st-${c.status} big` }, h('i'), STATUS[c.status], kindTag(c), c.dev ? h('em', { class: 'devtag' }, 'Dev mode') : null),
     h('div', { class: 'group' }, h('h3', {}, 'Order'),
       kv('Contract', no(c.number)), kv('Title', c.order.title),
       kv('Included', c.order.items.join(', ')), kv('Revisions', String(c.order.revisions)), kv('Delivery', c.order.delivery), kv('Extra terms', c.order.extra),
@@ -173,16 +175,16 @@ function details(slug) {
         kv('Typed name', sig.name), kv('Signed', when(sig.at)), kv('IP address', sig.ip), kv('Device', sig.ua),
       ] : h('p', { class: 'muted' }, 'Not signed yet.')),
     h('div', { class: 'group' }, h('h3', {}, 'Payment'),
-      c.payment ? [kv('Paid', when(c.payment.at)), kv('How we know', payHow[c.payment.method] || c.payment.method)] : h('p', { class: 'muted' }, c.status === 'cancelled' ? 'Cancelled before payment.' : 'Not paid yet.'),
+      c.payment ? [kv('Paid', when(c.payment.at)), kv('How we know', payHow[c.payment.method] || c.payment.method)] : h('p', { class: 'muted' }, c.status === 'cancelled' ? 'Cancelled before payment.' : c.status === 'expired' ? 'Expired unpaid: the gamepass was freed up.' : 'Not paid yet.'),
       c.pass ? h('div', { class: 'kv' }, h('span', {}, 'Gamepass'), h('a', { href: `https://www.roblox.com/game-pass/${c.pass.id}`, target: '_blank', rel: 'noopener' }, `${c.pass.name || c.pass.id}`)) : null,
       c.pass && (c.status === 'open' || c.status === 'signed') && !c.pass.priced ? h('p', { class: 'warn-inline' }, 'This gamepass’s price wasn’t changed on Roblox (no API key). Set it by hand or add the key and press “Set price again”.') : null,
       c.releaseError ? h('p', { class: 'warn-inline' }, c.releaseError) : null),
     h('div', { class: 'actions' },
       c.status === 'signed' ? act('Check payment now', 'check', { dark: true }) : null,
       c.status === 'open' || c.status === 'signed' ? act('Set price again', 'reprice') : null,
-      c.status !== 'paid' && c.status !== 'cancelled' ? act('Mark as paid', 'paid', { confirm: `Mark ${c.customer.name}’s contract as paid? Only do this if you’ve checked the Robux arrived.` }) : null,
+      c.status !== 'paid' && c.status !== 'cancelled' && c.status !== 'expired' ? act('Mark as paid', 'paid', { confirm: `Mark ${c.customer.name}’s contract as paid? Only do this if you’ve checked the Robux arrived.` }) : null,
       c.status === 'open' || c.status === 'signed' ? act('Cancel contract', 'cancel', { danger: true, confirm: 'Cancel this contract? The link stops working for payment and its gamepass is freed up.' }) : null,
-      c.status === 'cancelled' || c.status === 'paid' ? act('Delete', 'delete', { danger: true, confirm: 'Delete this contract for good? Its signature and receipt go with it. This can’t be undone.' }) : null),
+      c.status === 'cancelled' || c.status === 'expired' || c.status === 'paid' ? act('Delete', 'delete', { danger: true, confirm: 'Delete this contract for good? Its signature and receipt go with it. This can’t be undone.' }) : null),
     err);
   const s = sheet(`${c.customer.name} · ${no(c.number)}`, body);
 }

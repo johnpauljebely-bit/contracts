@@ -72,6 +72,7 @@ if (!slug) location.replace(MAIN);
 else start();
 
 async function start() {
+  if (slug === 'custom') { const m = await import('./custom.js'); return m.default(); }
   let data;
   try { data = await api(`/api/contract?slug=${encodeURIComponent(slug)}`); }
   catch (e) { return showEmpty('Something went wrong.', 'The contract couldn’t load. Refresh to try again.'); }
@@ -81,11 +82,11 @@ async function start() {
   m.default(data.contract, slug);
 }
 
-export function showEmpty(title, text) {
+export function showEmpty(title, text, [label, href] = ['Go to the main site', MAIN]) {
   document.title = `${title} · Vance Creative Enterprises`;
   app.replaceChildren(h('section', { class: 'empty' },
     glow(h('h1', {}, title)),
     h('p', {}, text),
-    h('a', { class: 'btn dark', href: MAIN }, 'Go to the main site')));
+    h('a', { class: 'btn dark', href }, label)));
   reveal();
 }

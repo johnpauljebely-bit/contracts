@@ -1,6 +1,6 @@
 // The admin side. Everything but logging in needs the signed admin cookie.
 import { isAdmin, login, logout } from '../lib/auth.js';
-import { all, one, create, cancel, markPaid, remove, reprice, passes, checkPayment } from '../lib/contracts.js';
+import { all, one, create, cancel, markPaid, remove, reprice, passes, checkPayment, expireStale } from '../lib/contracts.js';
 import { canReprice, withTax } from '../lib/roblox.js';
 import { usingRedis } from '../lib/store.js';
 
@@ -18,7 +18,7 @@ export default async function handler(req, res) {
 
     switch (b.action) {
       case 'list': {
-        const list = await all();
+        const list = await expireStale(await all());
         // Look again at anything waiting on payment, so the list is current when you open it
         const fresh = await Promise.all(list.map(c => c.status === 'signed' ? checkPayment(c) : c));
         return res.status(200).json({ contracts: fresh, setup: { reprice: canReprice(), database: usingRedis || !process.env.VERCEL } });

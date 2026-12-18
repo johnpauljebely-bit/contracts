@@ -81,7 +81,7 @@ body.gated main { width: 100%; padding: 0; }
 .st i { width: 9px; height: 9px; border-radius: 3px; background: var(--grey-2); }
 .st-signed i { background: var(--wait); }
 .st-paid i { background: var(--ok); }
-.st-cancelled { color: var(--grey); }
+.st-cancelled, .st-expired { color: var(--grey); }
 .st.big { font-size: 20px; letter-spacing: -.02em; }
 .st.big i { width: 11px; height: 11px; }
 .empty-list { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; padding: 28px; font-size: 18px; }
@@ -125,3 +125,5 @@ body.gated main { width: 100%; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .sheet-bg, .sheet-in { animation: none !important; } }
 
 .devtag { margin-left: 8px; padding: 1px 7px; border-radius: 6px; background: #fff4dc; color: #6b4a00; font-style: normal; font-size: 12px; font-weight: 500; vertical-align: 2px; }
+
+.kindtag { background: #fff; color: var(--grey); box-shadow: inset 0 0 0 1px var(--line); }
