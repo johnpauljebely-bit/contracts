@@ -168,6 +168,7 @@ function details(slug) {
       kv('You get', `${R(c.price.net)} R$`), kv('They pay', `${R(c.price.gross)} R$`), kv('Made', when(c.createdAt))),
     h('div', { class: 'group' }, h('h3', {}, 'Customer'),
       kv('Name', c.customer.name), kv('Discord', c.customer.discord),
+      c.friend ? h('div', { class: 'kv' }, h('span', {}, 'Trusted friend'), h('a', { href: c.friend.url, target: '_blank', rel: 'noopener' }, c.friend.acceptedAt ? `Accepted ${when(c.friend.acceptedAt)}` : 'Not accepted yet')) : null,
       c.customer.roblox ? h('div', { class: 'kv' }, h('span', {}, 'Roblox'), h('a', { href: `https://www.roblox.com/users/${c.customer.robloxId}/profile`, target: '_blank', rel: 'noopener' }, c.customer.roblox)) : null),
     h('div', { class: 'group' }, h('h3', {}, 'Signature'),
       sig ? [
@@ -205,6 +206,7 @@ function newContract() {
   const form = h('form', { class: 'nc', novalidate: true, onsubmit: async e => {
     e.preventDefault(); err.textContent = ''; go.disabled = true; go.textContent = 'Setting the gamepass price…';
     const body = Object.fromEntries(Object.entries(f).map(([k, el]) => [k, el.value]));
+    try { localStorage.setItem('vce-friend-link', f.friend.value.trim()); } catch {}
     try {
       const r = await api('/api/admin', { action: 'create', ...body });
       await load(); draw(true); s.close();
@@ -218,7 +220,9 @@ function newContract() {
         input('roblox', 'Roblox username', { placeholder: 'Used to spot their purchase', maxlength: 40 })),
       h('label', { class: 'field' }, h('span', {}, 'Contract link'),
         h('span', { class: 'slug' }, slugPre, (f.slug = h('input', { class: 'input', name: 'slug', placeholder: 'their-username', maxlength: 40 }))),
-        h('small', {}, 'Filled in from their username. Letters, numbers and dashes.'))),
+        h('small', {}, 'Filled in from their username. Letters, numbers and dashes.')),
+      input('friend', 'Trusted friend link (optional)', { type: 'url', placeholder: 'https://www.roblox.com/…', maxlength: 400, autocomplete: 'off', value: localStorage.getItem('vce-friend-link') || '' },
+        'After signing, they open this and accept your trusted friend request before the gamepass shows. Remembered for next time; clear it to skip the step.')),
     h('div', { class: 'nc-group' }, h('h3', {}, 'Order'),
       input('title', 'What it is', { placeholder: 'A logo and server banner', maxlength: 120, required: true }),
       input('items', 'What’s included, one per line', { rows: 4, placeholder: 'Logo in 3 colourways\nDiscord server banner\nSource files' }),

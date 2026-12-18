@@ -3,6 +3,7 @@ import { app, h, $, R, when, day, no, api, glow, reveal, showEmpty, MAIN } from 
 
 let C, SLUG, poll = 0;
 const gift = () => C.kind === 'donation';
+const needFriend = () => Boolean(C.friend && !C.friend.accepted);
 
 export default function show(contract, slug) {
   C = contract; SLUG = slug;
@@ -20,10 +21,10 @@ function render(justPaid = false) {
     summary(),
     gift() ? null : h('section', { class: 'sec' }, glow(h('h2', {}, 'The terms', ' ', h('span', { class: 'g' }, `${C.terms.length} of them.`))), terms()),
     gift() ? null : C.status === 'open' ? signView() : signedView(),
-    C.status === 'signed' ? payView() : null,
+    C.status === 'signed' ? (needFriend() ? friendView() : payView()) : null,
   ].filter(Boolean));
   reveal();
-  if (C.status === 'signed') watch();
+  if (C.status === 'signed' && !needFriend()) watch();
 }
 
 function head() {
@@ -32,6 +33,7 @@ function head() {
     h('p', { class: 'rv' }, 'Thank you for supporting the work. Buy the gamepass below and this page updates by itself once the payment goes through.'));
   const lede = C.status === 'open'
     ? 'Read it through, then sign at the bottom with your name. Once it’s signed, the gamepass to pay with shows up here. No login needed.'
+    : needFriend() ? 'Signed. Accept Vance’s trusted friend request on Roblox below, then the gamepass to pay with shows up.'
     : 'Signed. Buy the gamepass below and this page updates by itself once the payment goes through.';
   return h('header', { class: 'head' },
     glow(h('h1', {}, C.order.title, ' ', h('span', { class: 'g' }, `for ${C.customer.name}.`))),
@@ -134,6 +136,31 @@ function signedView() {
     h('div', { class: 'panel signed rv', style: 'padding:clamp(22px,2.6vw,36px)' },
       s.image ? h('img', { src: s.image, alt: `Signature of ${s.name}` }) : null,
       h('div', {}, h('p', { class: 'who' }, s.name), h('p', { class: 'when' }, `Signed ${when(s.at)}`))));
+}
+
+// ---------- Trusted friend, between signing and paying ----------
+function friendView() {
+  const err = h('p', { class: 'err', role: 'alert' });
+  const done = h('button', { class: 'btn light', type: 'button', disabled: true, onclick: async () => {
+    done.disabled = true; err.textContent = '';
+    try {
+      const r = await api('/api/contract', { slug: SLUG, action: 'friend' });
+      C = r.contract; render();
+      $('#pay')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } catch (x) { err.textContent = x.message; done.disabled = false; }
+  } }, 'I’ve accepted it');
+  const open = h('a', { class: 'btn dark', href: C.friend.url, target: '_blank', rel: 'noopener', onclick: () => { done.disabled = false; } }, 'Open the friend request');
+  return h('section', { class: 'sec', id: 'friend' }, glow(h('h2', {}, 'Add Vance', ' ', h('span', { class: 'g' }, 'as a trusted friend.'))),
+    h('div', { class: 'pay rv' },
+      h('div', { class: 'panel' },
+        h('ol', { class: 'steps' },
+          h('li', {}, 'Open the friend request on Roblox, signed in as ' + (C.customer.roblox || 'yourself') + '.'),
+          h('li', {}, 'Accept Vance as a trusted friend.'),
+          h('li', {}, 'Come back and press “I’ve accepted it”. The gamepass to pay with shows up next.')),
+        h('div', { class: 'friend-go' }, open, done), err),
+      h('div', { class: 'panel waiting' },
+        h('p', {}, 'Being trusted friends lets the gamepass purchase go through without Roblox’s limits getting in the way.'),
+        h('p', { class: 'safe' }, 'The link opens on roblox.com. This page never asks for your Roblox password, cookie or any login.'))));
 }
 
 // ---------- Paying ----------
